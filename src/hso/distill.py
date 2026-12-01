@@ -8,6 +8,8 @@ Calls are batched (several items per request) because free-tier request caps, no
 """
 from __future__ import annotations
 
+import re
+
 import csv
 import json
 import random
@@ -25,18 +27,28 @@ def split_products(products: list[str], test_products: list[str]) -> list[str]:
     return [p for p in products if p not in held]
 
 
+_HINT = re.compile(r"\b(such as|e\.g\.|including|for example|like)\b|\bor\b.*\bor\b", re.I)
+
+
 def propose_questions(llm: LLM, reviews: pd.DataFrame, n: int = 5) -> list[str]:
     sample = reviews.sample(min(12, len(reviews)), random_state=0).text.str.slice(0, 220).tolist()
     ex = "\n".join(f"- {t}" for t in sample)
     raw = llm.chat([
         {"role": "system", "content": "You write realistic shopper questions about one product, answerable from customer reviews. "
+                                      "Questions must be open and must NOT contain example answers: never write 'such as', 'like', "
+                                      "'e.g.', 'including', or a list of possible problems. Do not name a specific defect or feature "
+                                      "unless the question is about that one thing. "
                                       'Return ONLY JSON: {"questions": ["...", ...]}'},
-        {"role": "user", "content": f"Sample reviews:\n{ex}\n\nWrite {n} varied questions a buyer would ask (durability, use case, "
-                                    "downsides, size, noise, long-term problems). One sentence each."}],
+        {"role": "user", "content": f"Sample reviews (for topic ideas only):\n{ex}\n\nWrite {n + 2} varied questions a buyer would ask "
+                                    "(durability, use case, downsides, size, noise, long-term problems). One short sentence each. "
+                                    "Good: 'Does the battery hold up after months of use?' Bad: 'What are the downsides, such as lag or noise?'"}],
         temperature=0.7, max_tokens=300, json_mode=True)
     p = extract_json(raw)
     qs = p.get("questions") if isinstance(p, dict) else None
-    return [q.strip() for q in qs if isinstance(q, str) and 10 < len(q) < 200][:n] if qs else []
+    if not qs:
+        return []
+    ok = [q.strip() for q in qs if isinstance(q, str) and 10 < len(q) < 200 and not _HINT.search(q)]
+    return ok[:n]
 
 
 def distill_verdicts(llm: LLM, inputs: list[str], batch: int = 4) -> list[str | None]:
