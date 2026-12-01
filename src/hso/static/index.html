@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honest Second Opinion</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}
+h1{font-size:1.4rem;margin-bottom:.2rem}.sub{color:#555;margin-top:0}
+select,textarea,button{font:inherit;width:100%;box-sizing:border-box;margin:.3rem 0;padding:.5rem}
+button{width:auto;cursor:pointer;margin-right:.4rem}
+.card{border:1px solid #ddd;border-radius:8px;padding:.8rem 1rem;margin:.8rem 0}
+.warn{border-color:#c0392b;background:#fdf2f0}.muted{color:#666;font-size:.9rem}
+blockquote{margin:.3rem 0;padding-left:.7rem;border-left:3px solid #ccc;color:#333}
+</style></head><body>
+<h1>Honest Second Opinion</h1><p class="sub">Answers come only from this product's real reviews, with the evidence shown.</p>
+<select id="product"></select>
+<textarea id="q" rows="2" placeholder="e.g. Is this good for pet hair in a small apartment?"></textarea>
+<button onclick="ask()">Ask</button><button onclick="verdict()">Short verdict</button>
+<div id="out"></div>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error((await r.json()).detail||r.statusText);return r.json();}
+fetch('/products').then(r=>r.json()).then(ps=>{$('product').innerHTML=ps.map(p=>`<option value="${esc(p.product_id)}">${esc(p.name)} (${p.reviews} reviews, ${p.mean_rating}★)</option>`).join('')});
+async function ask(){$('out').innerHTML='<p class="muted">Reading reviews…</p>';
+ try{const a=await post('/ask',{question:$('q').value,product_id:$('product').value});
+ let h=`<div class="card">${esc(a.answer)}</div>`;
+ if(a.abstained)h+='';
+ (a.dealbreakers||[]).forEach(d=>{h+=`<div class="card warn"><b>Dealbreaker check:</b> ${esc(d.summary)}`+d.quotes.map(q=>`<blockquote>“${esc(q.quote)}” <span class="muted">[${esc(q.review_id)}, ${q.rating}★]</span></blockquote>`).join('')+'</div>'});
+ (a.evidence||[]).forEach(e=>{h+=`<div class="card"><b>Evidence:</b> ${esc(e.summary)} <span class="muted">— ${esc(e.trend)}</span></div>`});
+ if(a.audit&&a.audit.n_quotes)h+=`<p class="muted">Quote check: ${a.audit.n_quotes_verified}/${a.audit.n_quotes} quotes found verbatim in the cited reviews.</p>`;
+ $('out').innerHTML=h;}catch(e){$('out').innerHTML=`<div class="card warn">${esc(e.message)}</div>`}}
+async function verdict(){try{const v=await post('/verdict',{question:$('q').value,product_id:$('product').value,generator:'llm'});
+ $('out').innerHTML=`<div class="card">${esc(v.verdict)}<div class="muted">generator: ${esc(v.generator)}, ${v.latency_s.toFixed(2)}s</div></div>`}catch(e){$('out').innerHTML=`<div class="card warn">${esc(e.message)}</div>`}}
+</script></body></html>
