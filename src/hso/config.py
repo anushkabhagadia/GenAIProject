@@ -26,18 +26,18 @@ class Config:
     early_late_split: str = "median"      # "median" or "days"
     early_days: int = 180                 # used when split == "days": early = first N days of product life
     sim_prefilter: float = 0.30           # cosine cut before the (expensive) LLM claim tagger
-    max_tag_candidates: int = 400
+    max_tag_candidates: int = 60
 
     # --- dealbreakers ---------------------------------------------------
     dealbreaker_max_share: float = 0.05   # "rare": affects <= 5% of reviews
     dealbreaker_min_count: int = 2        # ...but reported by at least 2 people
 
-    # --- LLM (Gemini via OpenAI-compatible endpoint) ----------------------
-    llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
-    llm_model: str = "gemini-2.5-flash"   # model names change; list with client.models.list()
-    llm_key_env: str = "GEMINI_API_KEY"
+    # --- LLM (Groq via OpenAI-compatible endpoint) ----------------------
+    llm_base_url: str = "https://api.groq.com/openai/v1"   # Gemini: https://generativelanguage.googleapis.com/v1beta/openai/
+    llm_model: str = "openai/gpt-oss-120b"   # fallback on daily limit: "openai/gpt-oss-20b". Names change; list with client.models.list()
+    llm_key_env: str = "GROQ_API_KEY"
     llm_cache_path: Path = Path(os.getenv("HSO_CACHE", "data/llm_cache.sqlite"))
-    llm_min_interval_s: float = 4.0       # free-tier friendliness (~15 req/min)
+    llm_min_interval_s: float = 6.0       # Groq free tier: 8K tokens/min
 
     # --- generators -----------------------------------------------------
     gpt2_name: str = "gpt2"
