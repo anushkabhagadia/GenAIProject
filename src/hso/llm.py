@@ -1,4 +1,4 @@
-"""LLM access: Gemini through its OpenAI-compatible endpoint, with an on-disk cache.
+"""LLM access: an OpenAI-compatible endpoint (Groq by default), with an on-disk cache.
 
 Why the cache: free tiers are rate-limited, and the evaluation re-runs the same
 prompts many times. A cached call costs nothing and makes runs reproducible.
@@ -70,15 +70,21 @@ class GeminiLLM:
         self._last = 0.0
         self.calls = 0
         self.cache_hits = 0
+        self.tokens = 0          # total tokens used by real (uncached) calls this session
+
+    # Thinking models spend max_tokens on hidden reasoning, so a small limit
+    # comes back empty or cut off. Give every call this much extra room.
+    THINK_HEADROOM = 4000
 
     def _key(self, messages, temperature, max_tokens, json_mode):
         blob = json.dumps([self.cfg.llm_model, messages, temperature, max_tokens, json_mode], sort_keys=True)
         return hashlib.sha256(blob.encode()).hexdigest()
 
     def chat(self, messages, temperature=0.0, max_tokens=700, json_mode=False) -> str:
+        max_tokens = max_tokens + self.THINK_HEADROOM
         k = self._key(messages, temperature, max_tokens, json_mode)
         row = self.db.execute("SELECT v FROM cache WHERE k=?", (k,)).fetchone()
-        if row:
+        if row and row[0].strip():
             self.cache_hits += 1
             return row[0]
         kwargs = dict(model=self.cfg.llm_model, messages=messages, temperature=temperature, max_tokens=max_tokens)
@@ -100,10 +106,16 @@ class GeminiLLM:
                         raise
                 out = r.choices[0].message.content or ""
                 self.calls += 1
-                self.db.execute("INSERT OR REPLACE INTO cache VALUES (?,?)", (k, out))
-                self.db.commit()
+                self.tokens += getattr(getattr(r, 'usage', None), 'total_tokens', 0) or 0
+                if out.strip():  # never cache an empty reply
+                    self.db.execute("INSERT OR REPLACE INTO cache VALUES (?,?)", (k, out))
+                    self.db.commit()
                 return out
             except Exception as e:  # 429 / transient
+                msg = str(e)
+                if re.search(r'per day|\(TPD\)|\(RPD\)|PerDay', msg, re.I):
+                    raise RuntimeError('DAILY quota used up for this model (' + self.cfg.llm_model + '). '
+                                       'Switch cfg.llm_model or wait for the reset.\n' + msg[:300]) from e
                 if attempt == 5:
                     raise
                 time.sleep(min(60, 2 ** attempt * 3))
