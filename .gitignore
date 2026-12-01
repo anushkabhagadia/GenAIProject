@@ -1,0 +1,9 @@
+data/*
+!data/.gitkeep
+models/
+__pycache__/
+*.pyc
+.env
+*.sqlite
+.pytest_cache/
+*.egg-info/

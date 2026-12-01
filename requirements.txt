@@ -1,0 +1,21 @@
+# core
+numpy
+pandas
+faiss-cpu
+sentence-transformers
+openai            # used for Gemini's OpenAI-compatible endpoint
+datasets
+huggingface_hub
+# models (generators)
+torch
+transformers
+peft
+accelerate
+# serving
+fastapi
+uvicorn[standard]
+pydantic
+# eval / tests
+scikit-learn
+pytest
+httpx
