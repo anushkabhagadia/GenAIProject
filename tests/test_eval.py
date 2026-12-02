@@ -88,3 +88,39 @@ def test_testset_helpers(tmp_path):
     assert len(picks) == 10 and len(set(picks)) == 10 and "=== " in product_cards(df, picks[:2])
     p = tmp_path / "t.jsonl"; p.write_text(json.dumps(dict(id="q1", product_id="P0", question="x?")) + "\n")
     assert load_testset(p)[0]["id"] == "q1"
+
+
+def test_systems_receive_same_expanded_judge_context():
+    a, df, _ = mk()
+    prompts = []
+
+    def capture_prompt(messages):
+        prompts.append(messages[-1]["content"])
+        return '{"faithfulness": 4, "readability": 4, "reason": "ok"}'
+
+    judge = MockLLM(capture_prompt)
+
+    ts = [
+        dict(
+            id="q1",
+            product_id="VAC1",
+            question="Does it lose suction?"
+        )
+    ]
+
+    result = eval_systems(a, judge, ts)
+
+    assert len(result) == 3
+    assert len(prompts) == 3
+
+    contexts = [
+        prompt.split("\n\nVERDICT:\n", 1)[0]
+        for prompt in prompts
+    ]
+
+    assert contexts[0] == contexts[1] == contexts[2]
+
+    for context in contexts:
+        assert "COMPUTED EVIDENCE" in context
+        assert "COMPUTED DEALBREAKERS" in context
+        assert "not independently verified" in context
