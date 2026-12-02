@@ -124,3 +124,28 @@ def test_systems_receive_same_expanded_judge_context():
         assert "COMPUTED EVIDENCE" in context
         assert "COMPUTED DEALBREAKERS" in context
         assert "not independently verified" in context
+
+
+def test_faithfulness_sheet_includes_evidence_context(tmp_path):
+    p = tmp_path / "faithfulness.csv"
+
+    answers = [
+        ("q1", "full", "41 reviewers report suction loss [EVIDENCE].")
+    ]
+
+    context = {
+        "q1": {
+            "evidence": [{"claim": "suction loss", "supporting": 41}]
+        }
+    }
+
+    n = faithfulness_sheet(
+        answers, {}, p, context_by_question=context
+    )
+
+    content = p.read_text()
+
+    assert n == 1
+    assert "ADDITIONAL REFERENCE CONTEXT" in content
+    assert "suction loss" in content
+    assert "not independently verified" in content

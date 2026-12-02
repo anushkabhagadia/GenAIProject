@@ -54,7 +54,8 @@ def load_testset(path) -> list[dict]:
 _SENT = re.compile(r"(?<=[.!?])\s+")
 
 
-def faithfulness_sheet(answers: list, texts_by_review: dict[str, str], path) -> int:
+def faithfulness_sheet(answers: list, texts_by_review: dict[str, str], path,
+                       context_by_question=None) -> int:
     """One row per sentence of each answer, with the cited review text next to it. A human fills `supported`."""
     n = 0
     with open(path, "w", newline="", encoding="utf-8") as f:
@@ -64,6 +65,11 @@ def faithfulness_sheet(answers: list, texts_by_review: dict[str, str], path) -> 
             for s in _SENT.split(ans.strip()):
                 ids = re.findall(r"\[(R\d+)\]", s)
                 cited = " || ".join(f"[{i}] {texts_by_review.get(i, '(missing)')}" for i in ids) or "(no citation)"
+                context = (context_by_question or {}).get(qid, {})
+                if context:
+                    cited += " || ADDITIONAL REFERENCE CONTEXT (computed, not independently verified): "
+                    cited += json.dumps(context, ensure_ascii=False)
+
                 w.writerow([qid, system, s, cited, "", ""]); n += 1
     return n
 
