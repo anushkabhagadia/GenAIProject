@@ -195,7 +195,8 @@ def eval_systems(assistant: Assistant, judge_llm: LLM, testset: list[dict]) -> p
             au = a.audit if a else {}
             rows.append(dict(id=t["id"], system=name, answer=ans, n_citations=au.get("n_citations", 0),
                              invalid_citations=au.get("n_invalid", 0), quote_support=au.get("quote_support"),
-                             abstained=a.abstained if a else False, **j))
+                             abstained=a.abstained if a else False,
+                             reference_context=judge_context, **j))
     return pd.DataFrame(rows)
 
 
