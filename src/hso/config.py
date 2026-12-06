@@ -25,7 +25,7 @@ class Config:
     # --- evidence counts ------------------------------------------------
     early_late_split: str = "median"      # "median" or "days"
     early_days: int = 180                 # used when split == "days": early = first N days of product life
-    sim_prefilter: float = 0.30           # cosine cut before the (expensive) LLM claim tagger
+    sim_prefilter: float = 0.20           # cosine cut before the (expensive) LLM claim tagger
     max_tag_candidates: int = 60
 
     # --- dealbreakers ---------------------------------------------------
