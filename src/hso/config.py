@@ -34,7 +34,7 @@ class Config:
 
     # --- LLM (Gemini via OpenAI-compatible endpoint) ----------------------
     llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
-    llm_model: str = "gemini-3.1-flash-lite"   # set to the model that printed OK in the test cell. Names change; list with client.models.list()
+    llm_model: str = "gemini-3.5-flash-lite"   # set to the model that printed OK in the test cell. Names change; list with client.models.list()
     llm_key_env: str = "GEMINI_API_KEY"
     llm_cache_path: Path = Path(os.getenv("HSO_CACHE", "data/llm_cache.sqlite"))
     llm_min_interval_s: float = 4.0       # Gemini free tier is limited per minute; raise to 7 if you see 429 errors
