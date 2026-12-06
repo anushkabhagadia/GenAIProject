@@ -32,12 +32,12 @@ class Config:
     dealbreaker_max_share: float = 0.05   # "rare": affects <= 5% of reviews
     dealbreaker_min_count: int = 2        # ...but reported by at least 2 people
 
-    # --- LLM (Groq via OpenAI-compatible endpoint) ----------------------
-    llm_base_url: str = "https://api.groq.com/openai/v1"   # Gemini: https://generativelanguage.googleapis.com/v1beta/openai/
-    llm_model: str = "openai/gpt-oss-120b"   # fallback on daily limit: "openai/gpt-oss-20b". Names change; list with client.models.list()
-    llm_key_env: str = "GROQ_API_KEY"
+    # --- LLM (Gemini via OpenAI-compatible endpoint) ----------------------
+    llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    llm_model: str = "gemini-3.1-flash-lite"   # set to the model that printed OK in the test cell. Names change; list with client.models.list()
+    llm_key_env: str = "GEMINI_API_KEY"
     llm_cache_path: Path = Path(os.getenv("HSO_CACHE", "data/llm_cache.sqlite"))
-    llm_min_interval_s: float = 6.0       # Groq free tier: 8K tokens/min
+    llm_min_interval_s: float = 4.0       # Gemini free tier is limited per minute; raise to 7 if you see 429 errors
 
     # --- generators -----------------------------------------------------
     gpt2_name: str = "gpt2"
