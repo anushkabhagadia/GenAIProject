@@ -22,6 +22,9 @@ def mk():
 
 def test_evidence_count_eval_metrics():
     a, df, cfg = mk()
+    # Isolate metric calculations from retrieval filtering.
+    cfg.sim_prefilter = -1.0
+    cfg.max_tag_candidates = len(df)
     # Planted truth is 41; "manual" counts of 41 and 30 -> errors 0 and 11
     out = evidence_count_eval(a.index, KeywordTagger(), [dict(product_id="VAC1", claim="lost suction weak", manual_count=41),
                                                           dict(product_id="VAC1", claim="lost suction weak", manual_count=30),

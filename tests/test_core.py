@@ -79,6 +79,8 @@ def test_search_surfaces_relevant_reviews(prod):
 
 def test_evidence_counts_match_planted_truth(prod):
     df, truth, cfg, idx = prod
+    # Test full recovery without a candidate budget.
+    cfg.max_tag_candidates = len(df)
     ev = count_evidence(idx, "VAC1", "suction loss", KeywordTagger(), cfg, query="lost suction weak")
     assert ev.supporting == truth["suction_total"]
     assert (ev.early_support, ev.late_support) == (truth["suction_early"], truth["suction_late"])
