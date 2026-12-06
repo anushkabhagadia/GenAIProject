@@ -1,6 +1,7 @@
 """FastAPI service: /ask, /verdict, /compare (+ /products, /health and a one-page UI at /)."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -86,7 +87,10 @@ def create_default_app() -> FastAPI:
     from .retrieval import ReviewIndex, SentenceEmbedder
 
     cfg = Config()
-    corpus = load_corpus(os.getenv("HSO_CORPUS", "data/corpus.parquet"))
+    corpus_path = Path(os.getenv("HSO_CORPUS", "data/corpus.parquet"))
+    corpus = load_corpus(corpus_path)
+    names_path = Path(os.getenv("HSO_NAMES", str(corpus_path.parent / "product_names.json")))
+    names = json.loads(names_path.read_text(encoding="utf-8")) if names_path.exists() else {}
     llm = GeminiLLM(cfg)
     index = ReviewIndex(corpus, SentenceEmbedder(cfg.embed_model), cfg)
     assistant = Assistant(index, llm, LLMTagger(llm), LLMConfirmer(llm), cfg)
@@ -95,4 +99,4 @@ def create_default_app() -> FastAPI:
         gens["gpt2"] = GPT2Generator.load(cfg.gpt2_ckpt)
     if Path(cfg.rnn_ckpt).exists():
         gens["rnn"] = RNNGenerator.load(cfg.rnn_ckpt)
-    return create_app(assistant, gens)
+    return create_app(assistant, gens, names)

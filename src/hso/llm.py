@@ -1,4 +1,4 @@
-"""LLM access: an OpenAI-compatible endpoint (Groq by default), with an on-disk cache.
+"""LLM access: Gemini through its OpenAI-compatible endpoint, with an on-disk cache.
 
 Why the cache: free tiers are rate-limited, and the evaluation re-runs the same
 prompts many times. A cached call costs nothing and makes runs reproducible.
@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sqlite3
+import threading
 import time
 from pathlib import Path
 from typing import Callable, Protocol
@@ -65,14 +66,16 @@ class GeminiLLM:
         self.cfg = cfg
         self.client = OpenAI(api_key=key, base_url=cfg.llm_base_url)
         Path(cfg.llm_cache_path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(cfg.llm_cache_path))
+        # FastAPI serves each request in a worker thread, so the connection must be shareable; a lock serialises access.
+        self.db = sqlite3.connect(str(cfg.llm_cache_path), check_same_thread=False)
+        self._db_lock = threading.Lock()
         self.db.execute("CREATE TABLE IF NOT EXISTS cache (k TEXT PRIMARY KEY, v TEXT)")
         self._last = 0.0
         self.calls = 0
         self.cache_hits = 0
         self.tokens = 0          # total tokens used by real (uncached) calls this session
 
-    # Thinking models spend max_tokens on hidden reasoning, so a small limit
+    # Thinking models (gemini-3.x) spend max_tokens on hidden reasoning, so a small limit
     # comes back empty or cut off. Give every call this much extra room.
     THINK_HEADROOM = 4000
 
@@ -83,7 +86,8 @@ class GeminiLLM:
     def chat(self, messages, temperature=0.0, max_tokens=700, json_mode=False) -> str:
         max_tokens = max_tokens + self.THINK_HEADROOM
         k = self._key(messages, temperature, max_tokens, json_mode)
-        row = self.db.execute("SELECT v FROM cache WHERE k=?", (k,)).fetchone()
+        with self._db_lock:
+            row = self.db.execute("SELECT v FROM cache WHERE k=?", (k,)).fetchone()
         if row and row[0].strip():
             self.cache_hits += 1
             return row[0]
@@ -108,8 +112,9 @@ class GeminiLLM:
                 self.calls += 1
                 self.tokens += getattr(getattr(r, 'usage', None), 'total_tokens', 0) or 0
                 if out.strip():  # never cache an empty reply
-                    self.db.execute("INSERT OR REPLACE INTO cache VALUES (?,?)", (k, out))
-                    self.db.commit()
+                    with self._db_lock:
+                        self.db.execute("INSERT OR REPLACE INTO cache VALUES (?,?)", (k, out))
+                        self.db.commit()
                 return out
             except Exception as e:  # 429 / transient
                 msg = str(e)

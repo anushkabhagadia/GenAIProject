@@ -1,32 +1,235 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Honest Second Opinion</title>
 <style>
-body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}
-h1{font-size:1.4rem;margin-bottom:.2rem}.sub{color:#555;margin-top:0}
-select,textarea,button{font:inherit;width:100%;box-sizing:border-box;margin:.3rem 0;padding:.5rem}
-button{width:auto;cursor:pointer;margin-right:.4rem}
-.card{border:1px solid #ddd;border-radius:8px;padding:.8rem 1rem;margin:.8rem 0}
-.warn{border-color:#c0392b;background:#fdf2f0}.muted{color:#666;font-size:.9rem}
-blockquote{margin:.3rem 0;padding-left:.7rem;border-left:3px solid #ccc;color:#333}
-</style></head><body>
-<h1>Honest Second Opinion</h1><p class="sub">Answers come only from this product's real reviews, with the evidence shown.</p>
-<select id="product"></select>
-<textarea id="q" rows="2" placeholder="e.g. Is this good for pet hair in a small apartment?"></textarea>
-<button onclick="ask()">Ask</button><button onclick="verdict()">Short verdict</button>
-<div id="out"></div>
+:root{
+  --bg:#f4f5fb; --card:#fff; --ink:#1b1f2a; --muted:#667085; --line:#e4e7ee;
+  --accent:#4f46e5; --accent-soft:#eef0ff; --good:#0f766e; --good-soft:#e6f6f4;
+  --warn:#b42318; --warn-soft:#fdf0ee; --info-soft:#fff8e6; --info:#8a5a00;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10131c;--card:#181c28;--ink:#eceff6;--muted:#9aa3b5;--line:#2a3042;--accent:#8b86ff;--accent-soft:#232647;
+  --good:#5eead4;--good-soft:#12302d;--warn:#ff9b8e;--warn-soft:#3a1b18;--info-soft:#33290f;--info:#f4c565;--shadow:none}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,#4338ca,#7c3aed 60%,#db2777);color:#fff;padding:2rem 1rem 3.6rem}
+.wrap{max-width:860px;margin:0 auto;padding:0 1rem}
+header .wrap{padding:0}
+.brand{display:flex;align-items:center;gap:.7rem}
+.logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:1.5rem}
+h1{margin:0;font-size:1.65rem;letter-spacing:-.01em}
+.tag{margin:.5rem 0 0;opacity:.92;max-width:44rem}
+.badges{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem}
+.badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:.15rem .7rem;font-size:.82rem}
+main{margin-top:-2.2rem;padding-bottom:3rem}
+.panel{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:1.1rem 1.2rem;margin-bottom:1rem;border:1px solid var(--line)}
+.tabs{display:flex;gap:.4rem;margin-bottom:.9rem;background:var(--bg);padding:.25rem;border-radius:12px;width:max-content}
+.tab{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:.4rem 1rem;border-radius:9px;cursor:pointer}
+.tab.on{background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:.2rem 0 .3rem}
+select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem}
+select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:70px}
+.pinfo{display:flex;align-items:center;gap:.8rem;margin-top:.7rem;padding:.65rem .8rem;background:var(--accent-soft);border-radius:10px}
+.pinfo .ico{font-size:1.5rem}.pinfo b{display:block;line-height:1.25}
+.pinfo small{color:var(--muted)}
+.stars{color:#f59e0b;letter-spacing:1px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 .2rem}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.25rem .75rem;font:inherit;font-size:.86rem;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;padding:.55rem 1.1rem;border-radius:10px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.55;cursor:wait}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:1rem 1.2rem;margin:.8rem 0}
+.card h3{margin:0 0 .4rem;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.answer{font-size:1.04rem}
+.cite{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:0 .35rem;font-size:.78rem;font-weight:600;vertical-align:baseline}
+.abstain{background:var(--info-soft);border-color:transparent}
+.abstain .t{color:var(--info);font-weight:700;margin-bottom:.2rem}
+.warn{background:var(--warn-soft);border-color:transparent}
+.warn h3{color:var(--warn)}
+blockquote{margin:.5rem 0 0;padding:.4rem .8rem;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:.95rem}
+.warn blockquote{border-left-color:var(--warn);background:rgba(180,35,24,.07)}
+.meta{color:var(--muted);font-size:.84rem}
+.ev .big{font-size:1.5rem;font-weight:700}
+.ev .big span{font-size:.95rem;font-weight:500;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:.4rem 0}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:.5rem}
+.split .bar>i{background:#06b6d4}.split .late .bar>i{background:#7c3aed}
+.pill{display:inline-block;border-radius:999px;padding:.1rem .65rem;font-size:.8rem;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.audit{display:inline-flex;gap:.4rem;align-items:center;margin:.2rem 0;color:var(--good);background:var(--good-soft);border-radius:999px;padding:.15rem .75rem;font-size:.84rem;font-weight:600}
+.audit.bad{color:var(--warn);background:var(--warn-soft)}
+.empty{text-align:center;color:var(--muted);padding:1.4rem 0 .4rem}
+.empty .big{font-size:2rem}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:.5rem}
+@keyframes s{to{transform:rotate(360deg)}}
+details{margin-top:.5rem}summary{cursor:pointer;color:var(--accent);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
+.cols .card{margin:0}
+footer{color:var(--muted);font-size:.84rem;text-align:center;margin-top:1.5rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><div class="logo">🔍</div><h1>Honest Second Opinion</h1></div>
+  <p class="tag">Ask about a product and get an answer built only from its real customer reviews, with the evidence counted and every quote checked.</p>
+  <div class="badges"><span class="badge">📚 Reviews only</span><span class="badge">🔢 Counted evidence</span><span class="badge">✅ Quotes verified</span><span class="badge">⚠️ Dealbreaker check</span></div>
+</div></header>
+
+<main class="wrap">
+  <div class="panel">
+    <div class="tabs"><button class="tab on" id="t-ask" onclick="mode('ask')">Ask</button><button class="tab" id="t-cmp" onclick="mode('cmp')">Compare</button></div>
+
+    <div id="ask-box">
+      <label for="product">Product</label>
+      <select id="product" onchange="info()"></select>
+      <div class="pinfo" id="pinfo"></div>
+    </div>
+
+    <div id="cmp-box" hidden>
+      <label for="pa">Product A</label><select id="pa"></select>
+      <label for="pb" style="margin-top:.6rem">Product B</label><select id="pb"></select>
+      <label for="pc" style="margin-top:.6rem">Product C (optional)</label><select id="pc"></select>
+    </div>
+
+    <label for="q" style="margin-top:.8rem">Your question</label>
+    <textarea id="q" placeholder="e.g. What do people complain about?"></textarea>
+    <div class="chips" id="chips"></div>
+    <div class="row" id="ask-btns">
+      <button class="btn primary" id="b-ask" onclick="ask()">Ask</button>
+      <button class="btn" id="b-ver" onclick="verdict()">Short verdict</button>
+    </div>
+    <div class="row" id="cmp-btns" hidden><button class="btn primary" id="b-cmp" onclick="compare()">Compare products</button></div>
+  </div>
+
+  <div id="out"><div class="empty"><div class="big">💬</div>Pick a product, then ask a question.<br>Answers cite real reviews and show how many reviewers back each point.</div></div>
+  <footer>Evidence comes from the review sample loaded for each product. Early/late split = first vs second half of a product's review history.</footer>
+</main>
+
 <script>
-const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok)throw new Error((await r.json()).detail||r.statusText);return r.json();}
-fetch('/products').then(r=>r.json()).then(ps=>{$('product').innerHTML=ps.map(p=>`<option value="${esc(p.product_id)}">${esc(p.name)} (${p.reviews} reviews, ${p.mean_rating}★)</option>`).join('')});
-async function ask(){$('out').innerHTML='<p class="muted">Reading reviews…</p>';
- try{const a=await post('/ask',{question:$('q').value,product_id:$('product').value});
- let h=`<div class="card">${esc(a.answer)}</div>`;
- if(a.abstained)h+='';
- (a.dealbreakers||[]).forEach(d=>{h+=`<div class="card warn"><b>Dealbreaker check:</b> ${esc(d.summary)}`+d.quotes.map(q=>`<blockquote>“${esc(q.quote)}” <span class="muted">[${esc(q.review_id)}, ${q.rating}★]</span></blockquote>`).join('')+'</div>'});
- (a.evidence||[]).forEach(e=>{h+=`<div class="card"><b>Evidence:</b> ${esc(e.summary)} <span class="muted">— ${esc(e.trend)}</span></div>`});
- if(a.audit&&a.audit.n_quotes)h+=`<p class="muted">Quote check: ${a.audit.n_quotes_verified}/${a.audit.n_quotes} quotes found verbatim in the cited reviews.</p>`;
- $('out').innerHTML=h;}catch(e){$('out').innerHTML=`<div class="card warn">${esc(e.message)}</div>`}}
-async function verdict(){try{const v=await post('/verdict',{question:$('q').value,product_id:$('product').value,generator:'llm'});
- $('out').innerHTML=`<div class="card">${esc(v.verdict)}<div class="muted">generator: ${esc(v.generator)}, ${v.latency_s.toFixed(2)}s</div></div>`}catch(e){$('out').innerHTML=`<div class="card warn">${esc(e.message)}</div>`}}
-</script></body></html>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stars=r=>'★'.repeat(Math.round(r))+'☆'.repeat(5-Math.round(r));
+const cites=t=>esc(t).replace(/\[((?:R\d+[\s,;]*)+)\]|\[DEALBREAKERS?\]|(^|[\s(])(R\d{2,})(?![\w])/gi,
+  (m,grp,pre,bare)=>{
+    const b=r=>`<span class="cite" title="Review ${r}">${r}</span>`;
+    if(grp)return grp.match(/R\d+/gi).map(b).join(' ');
+    if(bare)return pre+b(bare);
+    return '<span class="cite">dealbreaker check</span>';
+  });
+let products=[], busy=false, view='ask';
+const CHIPS=['What do people complain about?','Is it worth the money?','Does it hold up over time?','Are there any dealbreakers?','What do owners love most?'];
+
+async function post(path,body){
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){let m=r.statusText;try{m=(await r.json()).detail||m}catch(e){m='Server error ('+r.status+'). See the server log.'}throw new Error(m)}
+  return r.json();
+}
+function setBusy(b,msg){busy=b;['b-ask','b-ver','b-cmp'].forEach(i=>$(i).disabled=b);
+  if(b)$('out').innerHTML=`<div class="card"><span class="spin"></span>${esc(msg)}</div>`}
+
+fetch('/products').then(r=>r.json()).then(ps=>{
+  products=ps.sort((a,b)=>a.name.localeCompare(b.name));
+  const opt=p=>`<option value="${esc(p.product_id)}">${esc(p.name)} · ${p.reviews} reviews · ${Number(p.mean_rating).toFixed(1)}★</option>`;
+  const all=products.map(opt).join('');
+  $('product').innerHTML=all; $('pa').innerHTML=all; $('pb').innerHTML=all; $('pc').innerHTML='<option value="">— none —</option>'+all;
+  if(products.length>1)$('pb').selectedIndex=1;
+  info();
+});
+$('chips').innerHTML=CHIPS.map(c=>`<button class="chip" onclick="pick(this.textContent)">${esc(c)}</button>`).join('');
+function pick(t){$('q').value=t; (view==='ask'?ask:compare)()}
+function info(){
+  const p=products.find(x=>x.product_id===$('product').value); if(!p)return;
+  const named=p.name!==p.product_id;
+  $('pinfo').innerHTML=`<div class="ico">🛍️</div><div><b>${esc(p.name)}</b><small><span class="stars">${stars(p.mean_rating)}</span> ${Number(p.mean_rating).toFixed(2)} · ${p.reviews} reviews${named?' · ID '+esc(p.product_id):''}</small></div>`;
+}
+function mode(m){view=m;
+  $('t-ask').classList.toggle('on',m==='ask');$('t-cmp').classList.toggle('on',m==='cmp');
+  $('ask-box').hidden=m!=='ask';$('cmp-box').hidden=m!=='cmp';
+  $('ask-btns').hidden=m!=='ask';$('cmp-btns').hidden=m!=='cmp';
+  $('out').innerHTML='';
+}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();(view==='ask'?ask:compare)()}});
+
+const need=()=>{const q=$('q').value.trim();if(q.length<3){$('out').innerHTML='<div class="card abstain"><div class="t">Type a question first</div>For example: “What do people complain about?”</div>';return null}return q};
+
+function evidenceCard(e){
+  const n=e.total||0, pct=n?Math.round(100*e.supporting/n):0;
+  const er=e.early_total?e.early_support/e.early_total:0, lr=e.late_total?e.late_support/e.late_total:0, d=lr-er;
+  const chip=d>=.05?'↗ Mentioned more in later reviews':d<=-.05?'↘ Mentioned less in later reviews':'→ Steady across early and late reviews';
+  const ep=Math.round(er*100), lp=Math.round(lr*100);
+  return `<div class="card ev"><h3>Evidence · ${esc(e.claim)}</h3>
+    <div class="big">${e.supporting} <span>of ${n} reviewers (${pct}%) mention this${e.contradicting?` · ${e.contradicting} say the opposite`:''}</span></div>
+    <div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div>
+    <div class="split"><div><div class="meta">Early reviews · ${e.early_support}/${e.early_total} (${ep}%)</div><div class="bar"><i style="width:${Math.min(100,ep)}%"></i></div></div>
+    <div class="late"><div class="meta">Later reviews · ${e.late_support}/${e.late_total} (${lp}%)</div><div class="bar"><i style="width:${Math.min(100,lp)}%"></i></div></div></div>
+    <span class="pill">${chip}</span></div>`;
+}
+function dealCard(d){
+  return `<div class="card warn"><h3>⚠️ Dealbreaker check</h3>${esc(d.summary)}`+
+    (d.quotes||[]).map(q=>`<blockquote>“${esc(q.quote)}” <span class="meta">${esc(q.review_id)} · <span class="stars">${stars(q.rating)}</span></span></blockquote>`).join('')+'</div>';
+}
+function auditBadge(a){
+  if(!a||!a.n_quotes)return '';
+  const ok=a.n_quotes_verified===a.n_quotes;
+  return `<div class="audit ${ok?'':'bad'}">${ok?'✓':'!'} Quote check: ${a.n_quotes_verified}/${a.n_quotes} quotes found word-for-word in the cited reviews</div>`;
+}
+function excerpts(list,title){
+  if(!list||!list.length)return '';
+  return `<details><summary>${esc(title)}</summary>`+list.map(h=>`<blockquote>${esc(h.text)} <span class="meta">${esc(h.review_id)}${h.rating?' · <span class="stars">'+stars(h.rating)+'</span>':''}${h.period?' · '+esc(h.period)+' review':''}</span></blockquote>`).join('')+'</details>';
+}
+
+async function ask(){
+  if(busy)return; const q=need(); if(!q)return;
+  setBusy(true,'Reading the reviews and counting evidence…');
+  try{
+    const a=await post('/ask',{question:q,product_id:$('product').value});
+    let h='';
+    if(a.abstained) h+=`<div class="card abstain"><div class="t">Not enough evidence in the reviews</div>${esc(a.answer)}${excerpts(a.excerpts,'Closest reviews we found')}</div>`;
+    else h+=`<div class="card"><h3>Answer from the reviews</h3><div class="answer">${cites(a.answer)}</div></div>`;
+    (a.dealbreakers||[]).forEach(d=>h+=dealCard(d));
+    (a.evidence||[]).forEach(e=>h+=evidenceCard(e));
+    h+=auditBadge(a.audit);
+    h+=`<div class="meta" style="margin-top:.4rem">Answered in ${(a.latency_s||0).toFixed(1)}s</div>`;
+    $('out').innerHTML=h;
+  }catch(e){$('out').innerHTML=`<div class="card warn"><h3>Something went wrong</h3>${esc(e.message)}</div>`}
+  setBusy(false);
+}
+async function verdict(){
+  if(busy)return; const q=need(); if(!q)return;
+  setBusy(true,'Writing a short verdict…');
+  try{
+    const v=await post('/verdict',{question:q,product_id:$('product').value,generator:'llm'});
+    $('out').innerHTML=`<div class="card"><h3>Short verdict</h3><div class="answer">${cites(v.verdict)}</div><div class="meta" style="margin-top:.5rem">Generator: ${esc(v.generator)} · ${v.latency_s.toFixed(2)}s</div>${excerpts(v.excerpts,'Reviews this verdict was based on')}</div>`;
+  }catch(e){$('out').innerHTML=`<div class="card warn"><h3>Something went wrong</h3>${esc(e.message)}</div>`}
+  setBusy(false);
+}
+async function compare(){
+  if(busy)return; const q=need(); if(!q)return;
+  const ids=[...new Set([$('pa').value,$('pb').value,$('pc').value].filter(Boolean))];
+  if(ids.length<2){$('out').innerHTML='<div class="card abstain"><div class="t">Pick two different products</div>Choose at least two different products to compare.</div>';return}
+  setBusy(true,'Comparing products. This takes a little longer…');
+  try{
+    const c=await post('/compare',{question:q,product_ids:ids,names:Object.fromEntries(ids.map(i=>[i,(products.find(p=>p.product_id===i)||{}).name||i]))});
+    let h=`<div class="card"><h3>Comparison</h3><div class="answer">${cites(c.comparison)}</div></div>${auditBadge(c.audit)}<div class="cols" style="margin-top:.8rem">`;
+    Object.entries(c.products).forEach(([name,p])=>{
+      h+=`<div class="card"><h3>${esc(name)}</h3>`+
+        (p.evidence||[]).map(s=>`<p style="margin:.3rem 0">📊 ${esc(s)}</p>`).join('')+
+        ((p.dealbreakers||[]).length?(p.dealbreakers.map(s=>`<p style="margin:.3rem 0;color:var(--warn)">⚠️ ${esc(s)}</p>`).join('')):'<p class="meta">No dealbreakers found.</p>')+
+        excerpts(p.top_excerpts,'Top review excerpts')+'</div>';
+    });
+    $('out').innerHTML=h+'</div>';
+  }catch(e){$('out').innerHTML=`<div class="card warn"><h3>Something went wrong</h3>${esc(e.message)}</div>`}
+  setBusy(false);
+}
+</script>
+</body>
+</html>
