@@ -1,0 +1,16 @@
+product_id,claim,manual_count,predicted,abs_err
+B00GHY5F3K,hard to set up,1,2,1
+B00PKTU83U,fell apart / not durable,5,14,9
+B00PKTU83U,stopped working,3,4,1
+B00TS6JL4S,hard to set up,3,0,3
+B00TS6JL4S,stopped working,6,9,3
+B01M7NFWQ5,fell apart / not durable,1,2,1
+B01M7NFWQ5,hard to set up,0,0,0
+B07PGL2N7J,hard to set up,1,1,0
+B07S764D9V,battery dies quickly,0,1,1
+B08RLW7918,battery dies quickly,0,0,0
+B08RLW7918,stopped working,6,9,3
+B08XVF418R,hard to set up,2,1,1
+B08XVF418R,sound quality is poor,8,7,1
+B0B59QBY9G,hard to set up,0,0,0
+B0B59QBY9G,stopped working,3,4,1
