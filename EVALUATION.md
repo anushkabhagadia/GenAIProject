@@ -2,7 +2,7 @@
 
 APANPS5560 · Applied Generative AI · Fall 2026
 
-**Status:** pilot experiments completed; full held-out evaluation and real-data validation of the revised evaluation code pending. This guide describes the proposed final workflow, not a claim that all steps have been completed.
+**Status:** the full 50-question Eval 1, Eval 2 and Eval 4 (evidence counts) runs are complete on Gemini (`gemini-3.5-flash-lite`) and saved in `results/`. Human faithfulness labels (Eval 3) and the dealbreaker-recall run are being finalised; see `results/README.md` for what is in the repository. The workflow below is the one used.
 
 ## 1. Evaluation inputs
 
@@ -19,13 +19,13 @@ Use the original corpus and trained checkpoints from the shared working director
 | `gold_counts.json` | Independently annotated claim counts (Eval 4) |
 | `gold_dealbreakers.json` | Independently annotated serious complaints (Eval 4) |
 
-Before evaluation, confirm that all question product IDs belong to the frozen test set and that none were used for distillation. Review and approve the drafted questions before freezing them. The saved pilot included placeholder questions and is not a substitute for the held-out evaluation. Keep API keys in Colab secrets (`GROQ_API_KEY`); never commit keys or private data.
+Before evaluation, confirm that all question product IDs belong to the frozen test set and that none were used for distillation. Review and approve the drafted questions before freezing them. The saved pilot included placeholder questions and is not a substitute for the held-out evaluation. Keep API keys in Colab secrets (`GEMINI_API_KEY`); never commit keys or private data.
 
 ## 2. Reproduce the notebook evaluation
 
 1. Open `notebooks/05_assistant_and_evaluation.ipynb` in Colab. Mount Drive and set `WORK` to the actual artifact directory.
-2. Until the evaluation branch is merged, clone `evaluation-improvements` in the notebook setup rather than `main` (add `-b evaluation-improvements` to the existing `git clone` arguments). Restart the runtime if stale modules were imported. Verify the branch and the available files before proceeding.
-3. Use the configured Groq model `openai/gpt-oss-120b`. Run the setup and loading cells, then start with `N_Q = 5`. Run cells individually and monitor uncached token usage. Preserve any original results before overwriting CSVs.
+2. The evaluation changes are merged into `main`; clone `main` in the notebook setup. Restart the runtime if stale modules were imported, and verify the available files before proceeding.
+3. Use the configured Gemini model (`gemini-3.5-flash-lite`; free tier: 15 requests/min and 500 requests/day per project, so a full run may need to be split across days or keys; the SQLite cache keeps finished calls). Run the setup and loading cells, then start with `N_Q = 5`. Run cells individually and monitor uncached token usage. Preserve any original results before overwriting CSVs.
 4. Eval 1 compares RNN, GPT-2 and LLM generators on identical retrieved inputs. Record faithfulness, readability, parameter counts and latency. Cached latency is not comparable with uncached model inference.
 5. Eval 2 compares full HSO, plain RAG and plain LLM. Record faithfulness, readability, citation validity, quote support and paired bootstrap intervals. Retain the original raw-review-only scores as a separate baseline.
 6. After the pilot works, set `N_Q = None` and rerun Eval 1 and Eval 2 on the frozen question set. The notebook uses the same test set for both. Keep results under versioned filenames or separate run directories and record the commit, configuration and sample size.
@@ -46,7 +46,7 @@ n = faithfulness_sheet(
 print(n, 'sentences to label')
 ```
 
-## 3. Evaluation changes on `evaluation-improvements`
+## 3. Evaluation changes (merged from `evaluation-improvements`)
 
 | Commit | Change |
 | --- | --- |
@@ -111,7 +111,7 @@ PYTHONPATH=src python -m pytest tests/test_sample_faithfulness.py -v
 PYTHONPATH=src python -m pytest -q
 ```
 
-Five sampling unit tests passed locally on the branch. Earlier evaluation regression tests passed individually, but a pre-existing evidence-count metric test failed; investigate it before declaring the whole suite green. Real-data integration, full suite status and deployment on the instructor's machine remain to be verified. Do not merge solely on the basis of synthetic tests.
+All 68 tests pass, including the sampling and evidence-count tests. The Docker image and the API were also verified on a Windows machine (see the main README).
 
 ## 7. Reporting checklist
 
@@ -119,6 +119,6 @@ Five sampling unit tests passed locally on the branch. Earlier evaluation regres
 - Report the final held-out sample size, human labels, agreement, evidence-count error and dealbreaker metrics only after completion.
 - Discuss small training set (89 training pairs, 10 validation pairs), LLM judge self-preference, caching, literal claim matching, and review-date splits (not ownership duration).
 - Verify Docker/FastAPI endpoints and document how to access required data/model artifacts without exposing secrets.
-- Update the report with final results and limitations. Confirm the instructor's final submission requirements and review the branch before merging.
+- Update the report with final results and limitations. Confirm the instructor's final submission requirements before submitting.
 
 Source: saved outputs and code in notebooks 01–05; evaluation branch changes listed above. Pilot metrics are from notebook 05, before revised evaluation validation.
