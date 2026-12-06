@@ -1,0 +1,77 @@
+[
+ {
+  "product_id": "B00GHY5F3K",
+  "claim": "hard to set up",
+  "manual_count": 1
+ },
+ {
+  "product_id": "B00PKTU83U",
+  "claim": "fell apart / not durable",
+  "manual_count": 5
+ },
+ {
+  "product_id": "B00PKTU83U",
+  "claim": "stopped working",
+  "manual_count": 3
+ },
+ {
+  "product_id": "B00TS6JL4S",
+  "claim": "hard to set up",
+  "manual_count": 3
+ },
+ {
+  "product_id": "B00TS6JL4S",
+  "claim": "stopped working",
+  "manual_count": 6
+ },
+ {
+  "product_id": "B01M7NFWQ5",
+  "claim": "fell apart / not durable",
+  "manual_count": 1
+ },
+ {
+  "product_id": "B01M7NFWQ5",
+  "claim": "hard to set up",
+  "manual_count": 0
+ },
+ {
+  "product_id": "B07PGL2N7J",
+  "claim": "hard to set up",
+  "manual_count": 1
+ },
+ {
+  "product_id": "B07S764D9V",
+  "claim": "battery dies quickly",
+  "manual_count": 0
+ },
+ {
+  "product_id": "B08RLW7918",
+  "claim": "battery dies quickly",
+  "manual_count": 0
+ },
+ {
+  "product_id": "B08RLW7918",
+  "claim": "stopped working",
+  "manual_count": 6
+ },
+ {
+  "product_id": "B08XVF418R",
+  "claim": "hard to set up",
+  "manual_count": 2
+ },
+ {
+  "product_id": "B08XVF418R",
+  "claim": "sound quality is poor",
+  "manual_count": 8
+ },
+ {
+  "product_id": "B0B59QBY9G",
+  "claim": "hard to set up",
+  "manual_count": 0
+ },
+ {
+  "product_id": "B0B59QBY9G",
+  "claim": "stopped working",
+  "manual_count": 3
+ }
+]

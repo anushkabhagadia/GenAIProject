@@ -1,0 +1,17 @@
+{
+  "n_gold": 18,
+  "recall": 0.8888888888888888,
+  "missed": [
+    {
+      "product_id": "B07PGL2N7J",
+      "review_id": "R13804",
+      "category": "total_failure"
+    },
+    {
+      "product_id": "B00GHY5F3K",
+      "review_id": "R28048",
+      "category": "total_failure"
+    }
+  ],
+  "extra_flags_to_review": 52
+}

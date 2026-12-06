@@ -1,0 +1,24 @@
+{
+  "n_sentences": 120,
+  "n_annotations": 140,
+  "n_overlap": 20,
+  "overall_weighted_faithfulness": 0.6583333333333333,
+  "by_system": {
+    "full": {
+      "n_sentences": 40,
+      "weighted_faithfulness": 0.7875
+    },
+    "plain_llm": {
+      "n_sentences": 40,
+      "weighted_faithfulness": 0.31875
+    },
+    "plain_rag": {
+      "n_sentences": 40,
+      "weighted_faithfulness": 0.86875
+    }
+  },
+  "exact_agreement": 0.6,
+  "cohen_kappa": 0.33884297520661155,
+  "linear_weighted_kappa": 0.49367088607594944,
+  "method": "y=1, partial=0.5, n=0; overlap averaged per sentence; Afeefah AI-assisted and user-reviewed; post-hoc reference retrieval; not strict original-context grounding."
+}
