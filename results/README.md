@@ -28,10 +28,10 @@ Cached API latency in Eval 1 is not a valid benchmark.
 | File | Contents |
 |---|---|
 | `gold_counts.json` | 15 hand-counted claims for Eval 4 (counts drafted with AI assistance, spot-checked by a team member) |
-| `gold_dealbreakers.json` | 18 serious complaints identified by the team for the dealbreaker recall check |
+| `gold_dealbreakers.json` | 18 serious complaints (17 total failure, 1 safety hazard) for the dealbreaker recall check. Built by keyword screening (55 candidate reviews), AI-assisted shortlisting and manual verification against the original reviews |
 | `human_faithfulness_sample_120.xlsx` | The 120 sampled sentences (40 per system) with Anushka's labels and notes; 70 assigned to each author, 20 shared |
 | `afeefah_labels_final.csv` | Afeefah's 70 labels (y / partial / n) with notes |
 
 Scoring: y = 1, partial = 0.5, n = 0; the 20 shared sentences are averaged per sentence.
 
-**Provenance and caveats.** Afeefah's labels were AI-assisted and reviewed by her. Annotators also saw additional reference reviews retrieved after the answers were generated, so the labels check support against the corpus, not strict grounding in the original retrieved context. Agreement is therefore between a human and an AI-assisted annotator, and the 20-sentence overlap is small. The 52 extra dealbreaker flags have not been reviewed, so precision is unknown.
+**Provenance and caveats.** Afeefah's labels were AI-assisted and reviewed by her. Annotators also saw additional reference reviews retrieved after the answers were generated, so the labels check support against the corpus, not strict grounding in the original retrieved context. Agreement is therefore between a human and an AI-assisted annotator, and the 20-sentence overlap is small. The 52 extra dealbreaker flags have not been reviewed, so precision is unknown. Because the gold candidates came from keyword screening, which resembles the system's own keyword-based detector, dealbreaker recall is probably optimistic.
