@@ -22,9 +22,11 @@ Automated judge scores are on a 1-5 scale. The judge is the same model family as
 |---|---|
 | 1. Generators (faithfulness) | RNN 1.00, GPT-2 1.58, Gemini LLM 4.94 |
 | 2. Systems (faithfulness) | Full HSO 4.36, plain RAG 4.96, plain LLM 1.28. Full HSO minus plain RAG: -0.60 (95% CI -0.94 to -0.30) |
+| 3. Human faithfulness (0-1, 40 sentences per system) | Full HSO 0.79, plain RAG 0.87, plain LLM 0.32; 60% exact agreement and kappa 0.34 on 20 shared sentences |
+| 4b. Dealbreaker recall | 16 of 18 gold complaints (88.9%); gold built by keyword screening, so likely optimistic; 52 extra flags unreviewed |
 | 4. Evidence counts vs 15 hand-counted claims | Pearson r = 0.81, mean absolute error 1.67 reviews, within one review on 11 of 15 |
 
-Plain RAG scored higher than full HSO on the automated judge. The judge only sees the retrieved passages, not HSO's evidence counts, so it may penalise correct aggregate claims it cannot check; the human labels are the independent test. Human faithfulness, agreement and dealbreaker recall are in `results/README.md` and the report. Raw outputs are in `results/`.
+Plain RAG scored higher than full HSO on the automated judge. The judge only sees the retrieved passages, not HSO's evidence counts, so it may penalise correct aggregate claims it cannot check; the human labels (AI-assisted or AI-checked, see results/README.md) give a partial check. Human faithfulness, agreement and dealbreaker recall are in `results/README.md` and the report. Raw outputs are in `results/`.
 
 ## Run the app (Docker)
 
