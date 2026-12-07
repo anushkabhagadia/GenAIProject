@@ -92,6 +92,7 @@ tests/             68 tests, no network or GPU needed
 ## Known limitations
 
 - Only about 120 sampled sentences were human-labelled by two annotators; the 15 gold count claims were drafted with AI assistance and spot-checked, and the system tended to overcount.
+- The dealbreaker gold list has 18 complaints (17 total failures, 1 safety hazard) found by keyword screening, AI-assisted shortlisting and manual checking, so the 88.9% recall (16 of 18) is probably optimistic; the 52 extra flags were not reviewed.
 - Citation and quote checks prove the text exists in the cited review, not that it supports the claim.
 - The early/late trend wording assumes a complaint (a drop in mentions reads as "improves"). The web interface shows neutral wording ("mentioned more or less in later reviews") but generated text can still use the old wording.
 - Product names in the interface are inferred from reviews by the LLM; the corpus stores only Amazon IDs.
